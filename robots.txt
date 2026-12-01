@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /
+
+Sitemap: https://urohealthcare.com.au/sitemap.xml
