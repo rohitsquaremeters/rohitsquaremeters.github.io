@@ -994,3 +994,12 @@ main .pills a:hover{color:var(--ink)}
 .side .post-toc{position:static}
 .side .post-toc .toc ol{max-height:min(46vh,24rem)}
 .loc-toc .toc a{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}.loc-toc .toc li.l2 a::before{top:.65rem}
+
+.preloader{flex-direction:column;align-content:center;justify-items:center;gap:0}
+.pl-pct{margin:1.6rem 0 .7rem;font-family:var(--serif,Georgia,serif);font-size:clamp(2.2rem,6vw,3rem);line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.15rem}
+.pl-pct small{font-size:.45em;color:var(--teal-ink);font-family:var(--sans)}
+.pl-bar{display:block;width:min(52vw,220px);height:4px;border-radius:4px;background:rgba(23,59,81,.14);overflow:hidden}
+.pl-bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:4px}
+[data-theme=dark] .pl-pct{color:#fff}[data-theme=dark] .pl-pct small{color:var(--teal-light)}
+[data-theme=dark] .pl-bar{background:rgba(255,255,255,.18)}
+.pre .preloader{display:grid;grid-auto-flow:row;place-content:center}

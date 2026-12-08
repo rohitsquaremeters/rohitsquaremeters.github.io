@@ -370,35 +370,31 @@
 })();
 
 
-// Loading screen: shown once per visit, hidden when the page has loaded (never longer than 4s, never shorter than 1.8s)
+// Loading screen: butterfly plus a live percentage. Counts toward 90% while the page loads, finishes at 100% and fades out.
 (function () {
   var pl = document.getElementById('preloader');
   if (!pl) return;
   var root = document.documentElement;
   if (!root.classList.contains('pre')) { pl.remove(); return; }
-  var t0 = performance.now(), gone = false;
-  function hide() {
+  var num = document.getElementById('pl-num'), fill = document.getElementById('pl-fill');
+  var t0 = performance.now(), loaded = false, shown = 0, gone = false;
+  function paint(v) { num.textContent = Math.round(v); fill.style.width = v + '%'; }
+  function finish() {
     if (gone) return; gone = true;
     pl.classList.add('done');
     try { sessionStorage.setItem('na-pre', '1'); } catch (e) {}
     setTimeout(function () { root.classList.remove('pre'); pl.remove(); }, 650);
   }
-  function ready() { setTimeout(hide, Math.max(0, 1800 - (performance.now() - t0))); }
+  function tick(now) {
+    if (gone) return;
+    var target = loaded ? 100 : Math.min(90, (now - t0) / 1800 * 90);
+    shown += (target - shown) * (loaded ? 0.22 : 0.12);
+    if (loaded && shown > 99.4) { paint(100); setTimeout(finish, 280); return; }
+    paint(shown); requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  function ready() { var wait = Math.max(0, 1700 - (performance.now() - t0)); setTimeout(function () { loaded = true; }, wait); }
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
-  setTimeout(hide, 4000);
-})();
-
-
-// Suburb pages: highlight the contents entry for the section being read
-(function () {
-  var main = document.querySelector('.loc-main');
-  var links = [].slice.call(document.querySelectorAll('.loc-toc .toc a'));
-  if (!main || !links.length || !('IntersectionObserver' in window)) return;
-  var map = {}; links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); map[e.target.id].classList.add('on'); }
-    });
-  }, { rootMargin: '-110px 0px -70% 0px' });
-  Object.keys(map).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
+  setTimeout(function () { loaded = true; }, 4000);
+  setTimeout(finish, 5200);
 })();
