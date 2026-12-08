@@ -379,6 +379,19 @@
   if (!root.classList.contains('pre')) { pl.remove(); return; }
   var forced = /[?&#]loader/.test(location.href);
   var t0 = performance.now(), shownAt = 0, gone = false, timers = [];
+  // Every butterfly flies along its own curved motion path (CSS offset-path), built from the real screen size:
+  // in from off-screen to its place in the composition, and out toward the top-right when the page is ready.
+  var W = innerWidth, H = innerHeight, A = Math.min(W, H) * 0.2, P = function (n) { return Math.round(n); };
+  [].forEach.call(pl.querySelectorAll('.bf'), function (bf, i) {
+    var f = bf.getAttribute('data-f').split(',').map(Number);
+    var sx = f[0] / 100 * W, sy = f[1] / 100 * H, ex = f[2] / 100 * W, ey = f[3] / 100 * H, side = f[4];
+    var dx = ex - sx, dy = ey - sy;
+    var inn = 'M' + P(sx) + ' ' + P(sy) + ' C' + P(sx + dx * .1 + side * A) + ' ' + P(sy + dy * .55) + ' ' + P(ex - dx * .35 - side * A * .7) + ' ' + P(ey - dy * .25 + side * A * .5) + ' ' + P(ex) + ' ' + P(ey);
+    var ox = W + 140, oy = -140;
+    var out = 'M' + P(ex) + ' ' + P(ey) + ' C' + P(ex + (ox - ex) * .25 - side * A) + ' ' + P(ey - A * .4) + ' ' + P(ex + (ox - ex) * .7 + side * A * .6) + ' ' + P(oy + (ey - oy) * .45) + ' ' + P(ox) + ' ' + P(oy);
+    bf.style.setProperty('--p', "path('" + inn + "')");
+    bf.style.setProperty('--q', "path('" + out + "')");
+  });
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function show() { if (shownAt || gone) return; shownAt = performance.now(); pl.classList.add('show'); }
   function cleanup() {

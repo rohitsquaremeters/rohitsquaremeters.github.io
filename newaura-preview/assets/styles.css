@@ -989,15 +989,14 @@ main .pills a:hover{color:var(--ink)}
 .pl-defs{position:absolute;pointer-events:none}
 .pl-defs .w-t,.bf .w-t{fill:#35aa9a}.pl-defs .w-o,.bf .w-o{fill:#f3a55b}.bf .b-n{fill:#173b51}
 [data-theme=dark] .bf{--bn:#fff}
-.bf{--w:clamp(34px,calc(var(--s) * 1vw),150px);position:absolute;left:0;top:0;width:var(--w);margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2)}
-.bf-x{animation:pl-x var(--t) cubic-bezier(.25,.65,.3,1) var(--d) both}
-.bf-y{animation:pl-y var(--t) cubic-bezier(.55,.05,.25,1) var(--d) both}
+.bf{--w:clamp(34px,calc(var(--s) * 1vw),150px);position:absolute;left:0;top:0;width:var(--w)}
+.bf-x{offset-path:var(--p);offset-rotate:0deg;offset-anchor:50% 50%;offset-distance:0%;animation:pl-fly var(--t) cubic-bezier(.35,.1,.25,1) var(--d) both}
 .bf-o{animation:pl-in .7s ease var(--d) both}
 .bf-s{display:block;width:100%;height:auto;overflow:visible;animation:pl-sway 3.6s ease-in-out infinite;transform:rotate(var(--r))}
 .fl{transform-box:view-box;transform-origin:0 0;animation:pl-flap var(--fp) ease-in-out var(--fd) infinite}
 .fl-r{animation-direction:alternate-reverse}
-@keyframes pl-x{from{transform:translateX(var(--sx))}to{transform:translateX(var(--ex))}}
-@keyframes pl-y{from{transform:translateY(var(--sy))}to{transform:translateY(var(--ey))}}
+@keyframes pl-fly{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes pl-go{from{offset-distance:0%}to{offset-distance:100%}}
 @keyframes pl-in{from{opacity:0}to{opacity:1}}
 @keyframes pl-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.28)}}
 @keyframes pl-sway{0%,100%{transform:rotate(calc(var(--r) - 7deg)) translateY(0)}50%{transform:rotate(calc(var(--r) + 7deg)) translateY(-1.6vmin)}}
@@ -1007,11 +1006,12 @@ main .pills a:hover{color:var(--ink)}
 .pl-msg p{margin:0;font-family:var(--serif,Georgia,serif);font-size:clamp(1.1rem,3.4vw,1.45rem);color:var(--navy);animation:pl-in 1s ease .5s both}
 [data-theme=dark] .pl-msg p{color:#fff}
 .preloader:not(.show) *{animation-play-state:paused!important}
-.preloader.leave .bf-o{animation:pl-out 1.2s cubic-bezier(.5,0,.85,.55) var(--ld) both}
+.preloader.leave .bf-x{offset-path:var(--q);animation:pl-go 1.5s cubic-bezier(.5,0,.85,.6) var(--ld) both}
+.preloader.leave .bf-o{animation:pl-fade 1.5s ease-in var(--ld) both}
 .preloader.leave .pl-msg{opacity:0;transition:opacity .6s ease}
-@keyframes pl-out{from{opacity:1;transform:none}to{opacity:0;transform:translate(22vw,-46vh) scale(.7)}}
+@keyframes pl-fade{0%,55%{opacity:1}100%{opacity:0}}
 @media (max-width:639px){.bf-sm{display:none}.pl-msg{top:46%}}
 @media (prefers-reduced-motion:reduce){
-  .bf-x{animation:none;transform:translateX(var(--ex))}.bf-y{animation:none;transform:translateY(var(--ey))}
-  .bf-o,.bf-s,.fl,.pl-msg p{animation:none}.preloader.leave .bf-o{animation:none;opacity:0;transition:opacity .5s}
+  .bf-x{animation:none;offset-distance:100%}
+  .bf-o,.bf-s,.fl,.pl-msg p{animation:none}.preloader.leave .bf-x{animation:none}.preloader.leave .bf-o{animation:none;opacity:0;transition:opacity .5s}
 }
