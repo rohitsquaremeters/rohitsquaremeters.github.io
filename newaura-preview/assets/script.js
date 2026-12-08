@@ -320,3 +320,37 @@
     live.textContent = n + (n === 1 ? ' post' : ' posts') + ' shown';
   });
 })();
+
+// Heading animate: split headings into words and letters, replay a letter rise when they scroll into view
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var heads = [].slice.call(document.querySelectorAll('main h1, main h2, .fcta h2'));
+  if (!heads.length) return;
+  heads.forEach(function (h) {
+    if (h.closest('.mm-in')) return;
+    var label = h.textContent.replace(/\s+/g, ' ').trim(), n = 0;
+    (function walk(node) {
+      [].slice.call(node.childNodes).forEach(function (c) {
+        if (c.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'); w.className = 'ha-w'; w.setAttribute('aria-hidden', 'true');
+            part.split('').forEach(function (ch) {
+              var l = document.createElement('span'); l.className = 'ha-l'; l.textContent = ch;
+              l.style.setProperty('--i', Math.min(n++, 36)); w.appendChild(l);
+            });
+            frag.appendChild(w);
+          });
+          c.parentNode.replaceChild(frag, c);
+        } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+      });
+    })(h);
+    h.setAttribute('aria-label', label); h.classList.add('ha');
+  });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target.classList.toggle('animate', e.isIntersecting); });
+  }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.ha').forEach(function (h) { io.observe(h); });
+})();

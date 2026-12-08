@@ -874,3 +874,8 @@ main .pills a:hover{color:var(--ink)}
   .js .post-share{display:flex;position:static;margin-top:2rem}
   .post-toc .toc a{white-space:normal}
 }
+
+/* ===== heading animate: letters rise in, word by word (script splits the text) ===== */
+.ha-w{display:inline-block;white-space:nowrap}
+.ha-l{display:inline-block;opacity:0;transform:translateY(.55em);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.75,.2,1);transition-delay:calc(var(--i,0)*22ms)}
+.ha.animate .ha-l{opacity:1;transform:none}
