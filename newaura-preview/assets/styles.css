@@ -879,3 +879,28 @@ main .pills a:hover{color:var(--ink)}
 .ha-w{display:inline-block;white-space:nowrap}
 .ha-l{display:inline-block;opacity:0;transform:translateY(.55em);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.75,.2,1);transition-delay:calc(var(--i,0)*22ms)}
 .ha.animate .ha-l{opacity:1;transform:none}
+
+/* ===== contents card v2: navy header, numbered sections, indented sub-points, pill for the current one ===== */
+.post-toc{border-radius:22px;box-shadow:0 14px 34px -22px rgba(15,42,58,.35)}
+.post-toc .toc summary{background:var(--navy);color:#fff;padding:1.15rem 1.4rem}
+.toc-t{border-color:#fff}.toc-t::before,.toc-t::after{background:#fff}
+.post-toc .toc ol{padding:.8rem .8rem 1rem;scrollbar-width:thin;scrollbar-color:#8fb5b0 transparent}
+.post-toc .toc li.l2{counter-increment:t}
+.post-toc .toc li.l3{counter-increment:none}
+.post-toc .toc a{display:flex;gap:.55rem;padding:.65rem .8rem;border-radius:12px;color:var(--ink);font-weight:500;text-decoration:none}
+.post-toc .toc li.l2 a{font-weight:600}
+.post-toc .toc li.l2 a::before{content:counter(t) ".";width:1.4rem;flex:none;text-align:right;color:var(--navy);font-weight:700}
+.post-toc .toc li.l3 a{padding-left:2.75rem;font-size:.9rem;color:var(--muted);font-weight:400}
+.post-toc .toc li.l3 a::before{content:none}
+.post-toc .toc a span,.post-toc .toc a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-toc .toc a:hover{background:var(--teal-wash);color:var(--navy)}
+.post-toc .toc a.on{background:var(--teal-wash);color:var(--teal-ink);font-weight:700;text-decoration:none}
+.post-toc .toc a.on::before{color:var(--teal-ink)}
+[data-theme=dark] .post-toc .toc a.on{color:var(--teal-light)}
+.prose h3{scroll-margin-top:120px}
+.post-toc .toc ol{overflow-x:hidden}
+.post-toc .toc a{display:block;position:relative;padding:.65rem .8rem .65rem 2.6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-toc .toc li.l2 a::before{position:absolute;left:.6rem;width:1.6rem}
+.post-toc .toc li.l3 a{padding-left:2.6rem}
+.post-toc .toc ol{padding-right:1.3rem}
+.post-toc .toc ol{grid-template-columns:minmax(0,1fr)}.post-toc .toc li{min-width:0}
