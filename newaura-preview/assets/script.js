@@ -96,6 +96,7 @@
   gsap.registerPlugin(ScrollTrigger);
 
   var lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
+  window.__lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
   gsap.ticker.lagSmoothing(0);
@@ -140,7 +141,8 @@
     start: 'top 88%', once: true,
     onEnter: function (batch) {
       gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1, overwrite: true,
-        onComplete: function () { batch.forEach(function (b) { b.classList.add('in'); }); } });
+        onStart: function () { batch.forEach(function (b) { b.classList.add('in'); }); },
+        clearProps: 'opacity,transform' });
     }
   });
 
@@ -230,5 +232,20 @@
         el.textContent = 'Link copied'; setTimeout(function () { el.textContent = 'Copy link'; }, 1800);
       }, function () { el.textContent = 'Press Ctrl+C'; });
     });
+  });
+})();
+
+// Header: floating pill at the top, full-width bar once scrolled. Back-to-top button.
+(function () {
+  var header = document.querySelector('.header');
+  var top = document.querySelector('.to-top');
+  function onScroll() {
+    var y = window.scrollY || document.documentElement.scrollTop;
+    if (header) header.classList.toggle('scrolled', y > 40);
+    if (top) top.hidden = y < 700;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  if (top) top.addEventListener('click', function () {
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 }); else window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();
