@@ -592,3 +592,30 @@ main>.crumbs:first-child .wrap{padding-top:6.4rem}
 .band-img{margin:clamp(2rem,4vw,3.5rem) 0 0;border-radius:clamp(18px,2.4vw,28px);overflow:hidden}
 .band-img img{display:block;width:100%;height:clamp(18rem,40vw,34rem);object-fit:cover}
 @media (max-width:860px){.band-top{grid-template-columns:1fr}}
+
+/* ===== v4: inner pages share the photo hero ===== */
+.phero{position:relative;isolation:isolate;overflow:hidden;margin:0 clamp(.6rem,1.4vw,1.1rem) .7rem;border-radius:clamp(22px,3vw,36px);background:var(--navy);min-height:clamp(22rem,52vh,30rem);display:flex;align-items:center;padding:clamp(3rem,6vw,4.5rem) 0}
+.phero::before{content:none}
+.phero .ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.phero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,42,58,.82) 0%,rgba(15,42,58,.5) 50%,rgba(15,42,58,.1) 92%)}
+.phero .wrap{width:100%;max-width:1480px;padding-inline:clamp(1.4rem,6vw,7rem)}
+.phero h1{max-width:20ch;font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.06;letter-spacing:-.03em}
+.phero .lead{max-width:38rem}
+.phero .cta-row{justify-content:flex-start}
+.phero .hero-crumbs a:hover{color:var(--orange)}
+.phero.post-head h1{max-width:26ch}
+main>.crumbs:first-child .wrap{padding-top:.7rem}
+
+/* card photos */
+.card-img{position:relative;border-radius:var(--r);overflow:hidden;margin-bottom:.6rem;aspect-ratio:4/3}
+.card-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .card-img img{transform:scale(1.06)}
+.card-img .ic{position:absolute;right:.8rem;top:.8rem;width:2.7rem;height:2.7rem;padding:.55rem;border-radius:12px;background:rgba(255,255,255,.92);color:var(--teal-ink);box-sizing:border-box}
+
+/* contact map */
+.map{border-radius:clamp(18px,2.4vw,28px);overflow:hidden;border:1px solid var(--line);background:var(--teal-wash);aspect-ratio:21/9;min-height:20rem}
+.map iframe{display:block;width:100%;height:100%;border:0}
+.map-note{margin-top:1rem}
+.map-note a{font-weight:700}
+@media (max-width:700px){.map{aspect-ratio:4/5;min-height:0}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
