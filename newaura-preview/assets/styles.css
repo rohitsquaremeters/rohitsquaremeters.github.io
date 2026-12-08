@@ -798,3 +798,9 @@ footer .fcta a.fcta-item{color:var(--navy)}
 main .pills a:hover{color:var(--ink)}
 .pills a:focus-visible{outline:2px solid var(--teal-ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.chips li:hover,.pills a:hover{transform:none}}
+
+/* mega menu lead button: natural width, arrow spaced */
+.nav .mm-lead a.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;width:auto;max-width:max-content;flex:0 0 auto;align-self:flex-start;line-height:1.2;text-decoration:none;font-weight:700}
+.nav .mm-lead a.btn.arrow::after{margin-left:.15rem;display:inline-block}
+.nav .mm-lead a.btn:hover{transform:translateY(-2px);color:var(--navy)}
+.nav button.dd{display:inline-flex;align-items:center;gap:.35rem}
