@@ -804,3 +804,7 @@ main .pills a:hover{color:var(--ink)}
 .nav .mm-lead a.btn.arrow::after{margin-left:.15rem;display:inline-block}
 .nav .mm-lead a.btn:hover{transform:translateY(-2px);color:var(--navy)}
 .nav button.dd{display:inline-flex;align-items:center;gap:.35rem}
+.legal p>*+*{margin-left:.9rem;padding-left:.9rem;border-left:1px solid rgba(255,255,255,.28)}
+.legal p>a:not(:first-child){padding-left:.9rem}
+.legal p{align-items:center}
+@media (max-width:700px){.legal p>*+*,.legal p>a:not(:first-child){margin-left:0;padding-left:0;border-left:0}}
