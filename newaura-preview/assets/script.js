@@ -370,31 +370,36 @@
 })();
 
 
-// Loading screen: butterfly plus a live percentage. Counts toward 90% while the page loads, finishes at 100% and fades out.
+// Loading screen: first visit only. It appears only if the page is still loading after 350ms (no flash on fast loads),
+// stays at least 1.6s once visible, and always leaves after 6s even if something never finishes. Add ?loader to preview it.
 (function () {
   var pl = document.getElementById('preloader');
   if (!pl) return;
   var root = document.documentElement;
   if (!root.classList.contains('pre')) { pl.remove(); return; }
-  var num = document.getElementById('pl-num'), fill = document.getElementById('pl-fill');
-  var t0 = performance.now(), loaded = false, shown = 0, gone = false;
-  function paint(v) { num.textContent = Math.round(v); fill.style.width = v + '%'; }
-  function finish() {
-    if (gone) return; gone = true;
-    pl.classList.add('done');
-    try { sessionStorage.setItem('na-pre', '1'); } catch (e) {}
-    setTimeout(function () { root.classList.remove('pre'); pl.remove(); }, 650);
+  var forced = /[?&#]loader/.test(location.href);
+  var t0 = performance.now(), shownAt = 0, gone = false, timers = [];
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function show() { if (shownAt || gone) return; shownAt = performance.now(); pl.classList.add('show'); }
+  function cleanup() {
+    gone = true; timers.forEach(clearTimeout);
+    try { if (!forced) sessionStorage.setItem('na-pre', '1'); } catch (e) {}
+    root.classList.remove('pre'); pl.remove();
   }
-  function tick(now) {
+  function leave() {
     if (gone) return;
-    var target = loaded ? 100 : Math.min(90, (now - t0) / 1800 * 90);
-    shown += (target - shown) * (loaded ? 0.22 : 0.12);
-    if (loaded && shown > 99.4) { paint(100); setTimeout(finish, 280); return; }
-    paint(shown); requestAnimationFrame(tick);
+    if (!shownAt) { cleanup(); return; }
+    var wait = Math.max(0, 1600 - (performance.now() - shownAt));
+    later(function () {
+      pl.classList.add('leave'); pl.setAttribute('aria-busy', 'false');
+      later(function () { pl.classList.add('done'); later(cleanup, 800); }, 750);
+    }, wait);
   }
-  requestAnimationFrame(tick);
-  function ready() { var wait = Math.max(0, 1700 - (performance.now() - t0)); setTimeout(function () { loaded = true; }, wait); }
-  if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
-  setTimeout(function () { loaded = true; }, 4000);
-  setTimeout(finish, 5200);
+  later(show, forced ? 0 : 350);
+  var loaded = new Promise(function (res) {
+    if (document.readyState === 'complete') res(); else window.addEventListener('load', res, { once: true });
+  });
+  var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+  Promise.all([loaded, fonts]).then(function () { if (forced) later(leave, 3600); else leave(); });
+  later(leave, forced ? 8000 : 6000);
 })();

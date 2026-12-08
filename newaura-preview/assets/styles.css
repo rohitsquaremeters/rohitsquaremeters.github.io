@@ -972,35 +972,46 @@ main .pills a:hover{color:var(--ink)}
 @media (max-width:700px){.pcards{grid-template-columns:1fr}}
 .pcard:last-child:nth-child(odd){grid-column:1/-1}@media (max-width:700px){.pcard:last-child:nth-child(odd){grid-column:auto}}
 
-/* ===== loading screen: the logo butterfly unfolds, then flaps ===== */
-.preloader{display:none;position:fixed;inset:0;z-index:9999;place-items:center;background:var(--paper);transition:opacity .55s ease,visibility .55s}
-.pre .preloader{display:grid}
-.preloader.done{opacity:0;visibility:hidden;pointer-events:none}
-.pl{width:min(46vw,200px);height:auto;overflow:visible;animation:pl-float 2.6s ease-in-out infinite}
-.pl .w-t{fill:#35aa9a}.pl .w-o{fill:#f3a55b}.pl .b-n{fill:#173b51}
-.pl .flap{transform-box:view-box;animation:pl-open .9s cubic-bezier(.2,.8,.2,1) both,pl-flap 1.1s ease-in-out .9s infinite}
-.pl .flap-l{transform-origin:0 0}
-.pl .flap-r{transform-origin:0 0}
-.pl-body{transform-origin:226.8px 150px;animation:pl-body .7s cubic-bezier(.2,.8,.2,1) both}
-@keyframes pl-open{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
-@keyframes pl-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.42)}}
-@keyframes pl-body{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
-@keyframes pl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-[data-theme=dark] .preloader{background:#0a1822}
-[data-theme=dark] .pl .b-n{fill:#fff}
-@media (prefers-reduced-motion:reduce){.preloader{display:none!important}}
+
 
 /* suburb pages reuse the blog contents card */
 .side .post-toc{position:static}
 .side .post-toc .toc ol{max-height:min(46vh,24rem)}
 .loc-toc .toc a{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}.loc-toc .toc li.l2 a::before{top:.65rem}
 
-.preloader{flex-direction:column;align-content:center;justify-items:center;gap:0}
-.pl-pct{margin:1.6rem 0 .7rem;font-family:var(--serif,Georgia,serif);font-size:clamp(2.2rem,6vw,3rem);line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.15rem}
-.pl-pct small{font-size:.45em;color:var(--teal-ink);font-family:var(--sans)}
-.pl-bar{display:block;width:min(52vw,220px);height:4px;border-radius:4px;background:rgba(23,59,81,.14);overflow:hidden}
-.pl-bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:4px}
-[data-theme=dark] .pl-pct{color:#fff}[data-theme=dark] .pl-pct small{color:var(--teal-light)}
-[data-theme=dark] .pl-bar{background:rgba(255,255,255,.18)}
-.pre .preloader{display:grid;grid-auto-flow:row;place-content:center}
-[data-theme=dark] .preloader{background:var(--paper)}[data-theme=dark] .pl-bar i{background:var(--orange)}
+
+
+/* ===== loading screen: a flock of the logo butterfly flies in, settles, then drifts away when the page is ready ===== */
+.preloader{display:none;position:fixed;inset:0;z-index:9999;overflow:hidden;background:var(--paper);opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s}
+.pre .preloader{display:block}
+.preloader.show{opacity:1;visibility:visible}
+.preloader.done{opacity:0;visibility:hidden;pointer-events:none}
+.pl-defs{position:absolute;pointer-events:none}
+.pl-defs .w-t,.bf .w-t{fill:#35aa9a}.pl-defs .w-o,.bf .w-o{fill:#f3a55b}.bf .b-n{fill:#173b51}
+[data-theme=dark] .bf{--bn:#fff}
+.bf{--w:clamp(34px,calc(var(--s) * 1vw),150px);position:absolute;left:0;top:0;width:var(--w);margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2)}
+.bf-x{animation:pl-x var(--t) cubic-bezier(.25,.65,.3,1) var(--d) both}
+.bf-y{animation:pl-y var(--t) cubic-bezier(.55,.05,.25,1) var(--d) both}
+.bf-o{animation:pl-in .7s ease var(--d) both}
+.bf-s{display:block;width:100%;height:auto;overflow:visible;animation:pl-sway 3.6s ease-in-out infinite;transform:rotate(var(--r))}
+.fl{transform-box:view-box;transform-origin:0 0;animation:pl-flap var(--fp) ease-in-out var(--fd) infinite}
+.fl-r{animation-direction:alternate-reverse}
+@keyframes pl-x{from{transform:translateX(var(--sx))}to{transform:translateX(var(--ex))}}
+@keyframes pl-y{from{transform:translateY(var(--sy))}to{transform:translateY(var(--ey))}}
+@keyframes pl-in{from{opacity:0}to{opacity:1}}
+@keyframes pl-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.28)}}
+@keyframes pl-sway{0%,100%{transform:rotate(calc(var(--r) - 7deg)) translateY(0)}50%{transform:rotate(calc(var(--r) + 7deg)) translateY(-1.6vmin)}}
+.pl-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,420px);text-align:center;display:grid;justify-items:center;gap:1.1rem}
+.pl-logo{width:min(64vw,260px);height:auto}
+.pl-logo-d{display:none}[data-theme=dark] .pl-logo-l{display:none}[data-theme=dark] .pl-logo-d{display:block}
+.pl-msg p{margin:0;font-family:var(--serif,Georgia,serif);font-size:clamp(1.1rem,3.4vw,1.45rem);color:var(--navy);animation:pl-in 1s ease .5s both}
+[data-theme=dark] .pl-msg p{color:#fff}
+.preloader:not(.show) *{animation-play-state:paused!important}
+.preloader.leave .bf-o{animation:pl-out 1.2s cubic-bezier(.5,0,.85,.55) var(--ld) both}
+.preloader.leave .pl-msg{opacity:0;transition:opacity .6s ease}
+@keyframes pl-out{from{opacity:1;transform:none}to{opacity:0;transform:translate(22vw,-46vh) scale(.7)}}
+@media (max-width:639px){.bf-sm{display:none}.pl-msg{top:46%}}
+@media (prefers-reduced-motion:reduce){
+  .bf-x{animation:none;transform:translateX(var(--ex))}.bf-y{animation:none;transform:translateY(var(--ey))}
+  .bf-o,.bf-s,.fl,.pl-msg p{animation:none}.preloader.leave .bf-o{animation:none;opacity:0;transition:opacity .5s}
+}
