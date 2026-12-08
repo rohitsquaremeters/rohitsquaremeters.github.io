@@ -32,6 +32,9 @@
     }
   });
   document.addEventListener('click', function (e) { if (!e.target.closest('.has-dd')) closeAll(); });
+  dds.forEach(function (d) {
+    d.addEventListener('focusout', function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) closeAll(); });
+  });
 
   var items = document.querySelectorAll('.reveal');
   if (!window.gsap && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
