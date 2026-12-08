@@ -265,8 +265,8 @@
     if (targets[k]) { el.href = targets[k]; el.target = '_blank'; }
     else el.addEventListener('click', function () {
       (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () {
-        el.textContent = 'Link copied'; setTimeout(function () { el.textContent = 'Copy link'; }, 1800);
-      }, function () { el.textContent = 'Press Ctrl+C'; });
+        el.classList.add('done'); el.title = 'Link copied'; setTimeout(function () { el.classList.remove('done'); el.title = 'Copy link'; }, 1800);
+      }, function () { el.title = 'Press Ctrl+C'; });
     });
   });
 })();
