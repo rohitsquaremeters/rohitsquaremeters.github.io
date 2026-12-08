@@ -790,3 +790,11 @@ footer .fcta a.fcta-item{color:var(--navy)}
 @media (max-width:760px){.fcta{padding:0 1.3rem}}
 .fcta .fcta-eye{margin:0 0 .7rem}
 .fcta .fcta-p{margin:0 0 1.6rem}
+
+/* ===== simple outlined pills with a gradient ring on hover ===== */
+.chips li,.work .chips li,.pills a,.pills .nolink{background:transparent;color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);font-weight:500;padding:.5rem 1.05rem;position:relative;transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,background .3s,color .3s,border-color .3s}
+.pills .nolink{color:var(--muted);border-style:dashed}
+.chips li:hover,.work .chips li:hover,.pills a:hover{transform:translateY(-3px);color:var(--ink);border-color:transparent;background:linear-gradient(var(--white),var(--white)) padding-box,linear-gradient(135deg,var(--teal),var(--orange)) border-box;box-shadow:0 12px 24px -16px rgba(15,42,58,.45)}
+main .pills a:hover{color:var(--ink)}
+.pills a:focus-visible{outline:2px solid var(--teal-ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.chips li:hover,.pills a:hover{transform:none}}
