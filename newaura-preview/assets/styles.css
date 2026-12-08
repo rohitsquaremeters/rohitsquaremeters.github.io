@@ -672,8 +672,6 @@ main>.crumbs:first-child .wrap{padding-top:.7rem}
 [data-theme=dark] img{filter:brightness(.92)}
 [data-theme=dark] .map iframe{filter:invert(.9) hue-rotate(180deg)}
 [data-theme=dark] .brand img,[data-theme=dark] footer img{filter:none}
-[data-theme=dark] .brand{background:#fbf8f3;border-radius:14px;padding:.3rem .7rem}
-[data-theme=dark] .brand img{height:42px}
 [data-theme=dark] .dd-panel,[data-theme=dark] .steps li,[data-theme=dark] .pills a,[data-theme=dark] .bigsteps li,[data-theme=dark] .form,[data-theme=dark] .field input[type=text],[data-theme=dark] .field input[type=tel],[data-theme=dark] .field input[type=email],[data-theme=dark] .field input[type=number],[data-theme=dark] .field textarea,[data-theme=dark] .field select,[data-theme=dark] .post-share .sh,[data-theme=dark] .post-toc,[data-theme=dark] .header.open .nav,[data-theme=dark] .cards2 li,[data-theme=dark] .faq,[data-theme=dark] .side-card:not(.side-talk),[data-theme=dark] .path-ic,[data-theme=dark] .steps li:hover,[data-theme=dark] .card,[data-theme=dark] .hero-art .tag{background:var(--white);color:var(--ink)}
 [data-theme=dark] .field input,[data-theme=dark] .field textarea,[data-theme=dark] .field select{border-color:var(--line)}
 [data-theme=dark] .hc{background:#fff}
@@ -745,3 +743,20 @@ footer .fbrand p{max-width:26rem;margin:0}
 .story .photo{margin-top:0}
 .story .photo img{height:100%;max-height:30rem;object-fit:cover}
 .story h3.h3{margin:1.4rem 0 .4rem}
+
+/* step forms */
+.form.stepped .step[hidden]{display:none}
+.step-prog{list-style:none;margin:0 0 1.6rem;padding:0;display:flex;gap:.5rem;counter-reset:s}
+.step-prog li{flex:1;display:flex;flex-direction:column;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--muted);border-top:4px solid var(--line);padding-top:.6rem;transition:border-color .3s,color .3s}
+.step-prog .n{display:none}
+.step-prog li.now{border-color:var(--teal);color:var(--navy)}
+.step-prog li.done{border-color:var(--teal-ink);color:var(--teal-ink)}
+.step-prog .t::before{content:"Step " counter(s) " · ";counter-increment:s;font-weight:600;opacity:.8}
+.step-nav{display:flex;gap:.8rem;justify-content:space-between;margin-top:1.6rem}
+.step-nav .btn[hidden]{display:none}
+.step-nav .btn-primary,.step-nav button[type=submit]{margin-left:auto}
+@media (max-width:520px){.step-prog .t{font-size:.72rem}.step-prog .t::before{content:counter(s) ". "}}
+
+.logo-d{display:none}
+[data-theme=dark] .logo-l{display:none}
+[data-theme=dark] .logo-d{display:block}

@@ -55,28 +55,64 @@
       e.textContent = msg || ''; e.hidden = !msg;
       var c = document.getElementById(id); if (c) c.setAttribute('aria-invalid', msg ? 'true' : 'false');
     }
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
+    function validate(scope) {
       var first = null;
-      form.querySelectorAll('input[required]:not([type=checkbox]):not([type=radio]),textarea[required],select[required]').forEach(function (f) {
+      scope.querySelectorAll('input[required]:not([type=checkbox]):not([type=radio]),textarea[required],select[required]').forEach(function (f) {
         var label = (form.querySelector('label[for="' + f.id + '"]') || {}).textContent || 'This field';
         label = label.replace(/\(.*?\)/g, '').trim();
         var msg = '';
         if (!f.value.trim()) msg = 'Please fill in "' + label + '".';
         else if (f.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.value)) msg = 'That email address doesn\'t look right. Please check it.';
         else if (f.type === 'tel' && f.value.replace(/\D/g, '').length < 8) msg = 'Please enter a phone number we can call.';
-        else if (f.type === 'number' && f.min && +f.value < +f.min) msg = 'We support adults (18 and over). Please check the age.';
+        else if (f.type === 'number' && f.min && f.value !== '' && +f.value < +f.min) msg = 'We support adults (18 and over). Please check the age.';
         setErr(f.id, msg); if (msg && !first) first = f;
       });
-      form.querySelectorAll('input[type=checkbox][required]').forEach(function (c) {
+      scope.querySelectorAll('input[type=checkbox][required]').forEach(function (c) {
         var msg = c.checked ? '' : 'Please tick this box so we know it\'s OK to contact you.';
         setErr(c.id, msg); if (msg && !first) first = c;
       });
-      form.querySelectorAll('fieldset[data-need-one]').forEach(function (fs) {
+      scope.querySelectorAll('fieldset[data-need-one]').forEach(function (fs) {
         var any = fs.querySelector('input:checked'); var e = fs.querySelector('.err');
         if (e) { e.textContent = any ? '' : 'Please choose at least one.'; e.hidden = !!any; }
         if (!any && !first) first = fs.querySelector('input');
       });
+      return first;
+    }
+    // Step form: shown one group at a time when the form has several steps (all groups stay visible without JavaScript)
+    var steps = form.querySelectorAll('.step'), cur = 0, go = null;
+    if (steps.length > 1) {
+      form.classList.add('stepped');
+      var nav = document.createElement('div'); nav.className = 'step-nav';
+      var prog = document.createElement('ol'); prog.className = 'step-prog'; prog.setAttribute('aria-label', 'Form progress');
+      steps.forEach(function (s, i) {
+        var li = document.createElement('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + s.getAttribute('data-title') + '</span>'; prog.appendChild(li);
+        s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + steps.length + ': ' + s.getAttribute('data-title'));
+      });
+      var back = document.createElement('button'); back.type = 'button'; back.className = 'btn btn-ghost'; back.textContent = 'Back';
+      var next = document.createElement('button'); next.type = 'button'; next.className = 'btn btn-primary arrow'; next.textContent = 'Next';
+      var submit = form.querySelector('button[type=submit]');
+      var live = document.createElement('p'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+      nav.appendChild(back); nav.appendChild(next); nav.appendChild(submit);
+      form.insertBefore(prog, form.firstChild); form.insertBefore(live, prog.nextSibling);
+      form.insertBefore(nav, form.querySelector('.success'));
+      go = function (n, focus) {
+        cur = n;
+        steps.forEach(function (s, i) { s.hidden = i !== n; });
+        prog.querySelectorAll('li').forEach(function (li, i) { li.className = i < n ? 'done' : (i === n ? 'now' : ''); if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+        back.hidden = n === 0; next.hidden = n === steps.length - 1; submit.hidden = n !== steps.length - 1;
+        live.textContent = 'Step ' + (n + 1) + ' of ' + steps.length + ': ' + steps[n].getAttribute('data-title');
+        if (focus) { var f = steps[n].querySelector('input,textarea,select'); if (f) f.focus({ preventScroll: true }); form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      };
+      back.addEventListener('click', function () { go(cur - 1, true); });
+      next.addEventListener('click', function () { var bad = validate(steps[cur]); if (bad) { bad.focus(); return; } go(cur + 1, true); });
+      go(0, false);
+    }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var first = null;
+      if (go) {
+        for (var i = 0; i < steps.length && !first; i++) { var b = validate(steps[i]); if (b) { first = b; go(i, false); } }
+      } else first = validate(form);
       if (first) { first.focus(); return; }
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
       setTimeout(function () {
