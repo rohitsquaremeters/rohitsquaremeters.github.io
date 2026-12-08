@@ -235,17 +235,33 @@
   });
 })();
 
-// Header: floating pill at the top, full-width bar once scrolled. Back-to-top button.
+// Header: plain bar that gains a shadow once scrolled. Floating tools: dark-mode toggle and a scroll-progress button.
 (function () {
   var header = document.querySelector('.header');
-  var top = document.querySelector('.to-top');
+  var top = document.querySelector('.fab-top');
+  var bar = top && top.querySelector('.bar'), pct = top && top.querySelector('.pct');
   function onScroll() {
-    var y = window.scrollY || document.documentElement.scrollTop;
+    var de = document.documentElement, y = window.scrollY || de.scrollTop;
     if (header) header.classList.toggle('scrolled', y > 40);
-    if (top) top.hidden = y < 700;
+    if (top) {
+      var max = de.scrollHeight - innerHeight, p = max > 0 ? Math.min(100, Math.round(y / max * 100)) : 0;
+      bar.style.strokeDashoffset = 100 - p; pct.textContent = p + '%';
+      top.setAttribute('aria-label', 'Back to top, ' + p + '% scrolled');
+    }
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   if (top) top.addEventListener('click', function () {
     if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 }); else window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+  var tg = document.querySelector('.fab-theme');
+  if (tg) {
+    var root = document.documentElement;
+    var sync = function () { var d = root.dataset.theme === 'dark'; tg.setAttribute('aria-pressed', d); tg.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
+    sync();
+    tg.addEventListener('click', function () {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next; try { localStorage.setItem('na-theme', next); } catch (e) {}
+      sync();
+    });
+  }
 })();
