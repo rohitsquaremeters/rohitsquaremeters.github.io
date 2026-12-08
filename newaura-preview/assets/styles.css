@@ -354,3 +354,5 @@ html.lenis,html.lenis body{height:auto}
 .more-posts li{margin:.5rem 0}
 .more-posts a{color:var(--teal-ink)}
 @media (max-width:640px){.bp{grid-template-columns:1fr}}
+
+.pills .nolink{display:inline-block;background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:.45rem 1rem;font-weight:600;color:var(--muted);min-height:40px;line-height:1.7}
