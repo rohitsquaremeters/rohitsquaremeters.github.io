@@ -989,3 +989,8 @@ main .pills a:hover{color:var(--ink)}
 [data-theme=dark] .preloader{background:#0a1822}
 [data-theme=dark] .pl .b-n{fill:#fff}
 @media (prefers-reduced-motion:reduce){.preloader{display:none!important}}
+
+/* suburb pages reuse the blog contents card */
+.side .post-toc{position:static}
+.side .post-toc .toc ol{max-height:min(46vh,24rem)}
+.loc-toc .toc a{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}.loc-toc .toc li.l2 a::before{top:.65rem}

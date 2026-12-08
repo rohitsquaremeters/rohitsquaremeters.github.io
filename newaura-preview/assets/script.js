@@ -387,3 +387,18 @@
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
   setTimeout(hide, 4000);
 })();
+
+
+// Suburb pages: highlight the contents entry for the section being read
+(function () {
+  var main = document.querySelector('.loc-main');
+  var links = [].slice.call(document.querySelectorAll('.loc-toc .toc a'));
+  if (!main || !links.length || !('IntersectionObserver' in window)) return;
+  var map = {}; links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); map[e.target.id].classList.add('on'); }
+    });
+  }, { rootMargin: '-110px 0px -70% 0px' });
+  Object.keys(map).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
+})();
