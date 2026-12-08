@@ -301,3 +301,22 @@
     });
   }
 })();
+
+// Blog index: filter posts by category (all posts show without JavaScript)
+(function () {
+  var list = document.querySelector('[data-posts]'), cats = document.querySelector('[data-cats]');
+  if (!list || !cats) return;
+  var posts = list.querySelectorAll('.bp');
+  var live = document.createElement('p'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); list.parentNode.insertBefore(live, list);
+  cats.addEventListener('click', function (e) {
+    var b = e.target.closest('.cat-btn'); if (!b) return;
+    var k = b.getAttribute('data-cat'), n = 0;
+    cats.querySelectorAll('.cat-btn').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    posts.forEach(function (p) {
+      var show = !k || p.getAttribute('data-cat') === k; p.hidden = !show; if (show) n++;
+      p.classList.remove('reveal'); p.classList.add('in'); p.style.opacity = '1'; p.style.transform = 'none';
+    });
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+    live.textContent = n + (n === 1 ? ' post' : ' posts') + ' shown';
+  });
+})();
