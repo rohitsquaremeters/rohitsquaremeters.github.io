@@ -34,12 +34,12 @@
   document.addEventListener('click', function (e) { if (!e.target.closest('.has-dd')) closeAll(); });
 
   var items = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!window.gsap && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
     items.forEach(function (i) { io.observe(i); });
-  } else {
+  } else if (!window.gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     items.forEach(function (i) { i.classList.add('in'); });
   }
 })();
@@ -82,4 +82,80 @@
       }, 700);
     });
   });
+})();
+
+// Motion: Lenis smooth scroll + GSAP/ScrollTrigger. Skipped entirely for reduced-motion users.
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !window.gsap || !window.ScrollTrigger || !window.Lenis) return;
+  var root = document.documentElement;
+  root.classList.add('gsap');
+  gsap.registerPlugin(ScrollTrigger);
+
+  var lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  // In-page anchors glide, offset for the sticky header
+  document.querySelectorAll('a[href*="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var u = new URL(a.href, location.href);
+      if (u.pathname !== location.pathname || !u.hash || u.hash === '#') return;
+      var el = document.querySelector(u.hash);
+      if (!el) return;
+      e.preventDefault();
+      lenis.scrollTo(el, { offset: -100, duration: 1.1 });
+      history.pushState(null, '', u.hash);
+    });
+  });
+
+  // Hold the page still while the mobile menu is open
+  var header = document.querySelector('.header');
+  if (header && window.MutationObserver) {
+    new MutationObserver(function () { header.classList.contains('open') ? lenis.stop() : lenis.start(); })
+      .observe(header, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Hero: staggered entrance, slow photo drift on scroll
+  var hf = document.querySelector('.hero-frame');
+  if (hf) {
+    var kids = hf.querySelectorAll('h1, .lead, .cta-row');
+    gsap.from(kids, { y: 36, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12, delay: 0.1 });
+    gsap.fromTo(hf, { backgroundPositionY: '35%' }, {
+      backgroundPositionY: '70%', ease: 'none',
+      scrollTrigger: { trigger: hf, start: 'top top', end: 'bottom top', scrub: true }
+    });
+  }
+
+  // Page headers on inner pages
+  var ph = document.querySelectorAll('.phero h1, .phero .lead, .phero .crumbs');
+  if (ph.length) gsap.from(ph, { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1 });
+
+  // Scroll reveals, batched so neighbours stagger
+  ScrollTrigger.batch('.reveal', {
+    start: 'top 88%', once: true,
+    onEnter: function (batch) {
+      gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1, overwrite: true,
+        onComplete: function () { batch.forEach(function (b) { b.classList.add('in'); }); } });
+    }
+  });
+
+  // Photos ease in with a slight unmask
+  gsap.utils.toArray('.photo img').forEach(function (img) {
+    gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none',
+      scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom 40%', scrub: true } });
+  });
+
+  // Mega menu: panel and columns animate in on open
+  document.querySelectorAll('.has-dd').forEach(function (d) {
+    var b = d.querySelector('.dd'), panel = d.querySelector('.dd-panel');
+    new MutationObserver(function () {
+      if (!d.classList.contains('open') || window.innerWidth <= 1320) return;
+      gsap.fromTo(panel, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
+      gsap.from(panel.querySelectorAll('.mm-lead, .mm-link, .mm-img'), { opacity: 0, y: 10, duration: 0.35, stagger: 0.04, ease: 'power2.out', delay: 0.04 });
+    }).observe(d, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
