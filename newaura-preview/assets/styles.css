@@ -709,3 +709,23 @@ footer .fbrand p{max-width:26rem;margin:0}
 [data-theme=dark] .fcta .btn-ghost:hover{background:var(--ink);color:var(--paper)}
 [data-theme=dark] .fpanel{background:linear-gradient(180deg,#12303f 0%,#07131c 100%)}
 [data-theme=dark] footer .fcta h2{color:var(--ink)}
+
+/* contact strip overlapping the hero */
+.cstrip{position:relative;z-index:3;max-width:1180px;margin:calc(-1 * clamp(2.4rem,4vw,3.2rem)) auto 0;width:calc(100% - 2rem);background:var(--navy-2);background:#173b51;color:#fff;border-radius:clamp(16px,2vw,24px);box-shadow:0 26px 50px -28px rgba(15,42,58,.7);display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,3.5rem);padding:clamp(1rem,2vw,1.4rem) clamp(1.2rem,3vw,2.4rem);flex-wrap:wrap}
+.cs-item{display:flex;align-items:center;gap:1rem;color:#fff;text-decoration:none;padding:.2rem 0;transition:transform .25s}
+.cs-item:hover{transform:translateY(-3px);color:#fff}
+.cs-ic{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--orange);color:#173b51;flex:none;transition:transform .3s}
+.cs-item:hover .cs-ic{transform:rotate(-8deg) scale(1.08)}
+.cs-ic .ic{width:1.5rem;height:1.5rem}
+.cs-t b{display:block;font-family:var(--serif);font-size:1.3rem;line-height:1.15}
+.cs-t small{display:block;color:#cfe3ea;font-size:.92rem}
+.cs-div{width:1px;align-self:stretch;background:rgba(255,255,255,.28)}
+@media (max-width:700px){.cs-div{display:none}.cstrip{justify-content:flex-start}}
+/* FAQ section */
+.faqsec{padding:clamp(3rem,7vw,6rem) 0}
+.faq-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.faq-l h2{font-size:clamp(2rem,4vw,3.1rem);line-height:1.08;margin:0 0 1.5rem}
+.faq-img{margin:0;border-radius:var(--r);overflow:hidden}
+.faq-img img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+@media (max-width:860px){.faq-grid{grid-template-columns:1fr}}
+[data-theme=dark] .cstrip{background:#12303f}
