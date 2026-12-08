@@ -368,3 +368,22 @@
   }
   window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
 })();
+
+
+// Loading screen: shown once per visit, hidden when the page has loaded (never longer than 4s, never shorter than 1.8s)
+(function () {
+  var pl = document.getElementById('preloader');
+  if (!pl) return;
+  var root = document.documentElement;
+  if (!root.classList.contains('pre')) { pl.remove(); return; }
+  var t0 = performance.now(), gone = false;
+  function hide() {
+    if (gone) return; gone = true;
+    pl.classList.add('done');
+    try { sessionStorage.setItem('na-pre', '1'); } catch (e) {}
+    setTimeout(function () { root.classList.remove('pre'); pl.remove(); }, 650);
+  }
+  function ready() { setTimeout(hide, Math.max(0, 1800 - (performance.now() - t0))); }
+  if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
+  setTimeout(hide, 4000);
+})();
