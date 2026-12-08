@@ -354,3 +354,17 @@
   }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.ha').forEach(function (h) { io.observe(h); });
 })();
+
+// Timeline: the centre rail fills as you scroll and each step's dot lights when the rail reaches it
+(function () {
+  var tls = [].slice.call(document.querySelectorAll('.timeline'));
+  if (!tls.length) return;
+  function upd() {
+    tls.forEach(function (tl) {
+      var r = tl.getBoundingClientRect(), p = Math.max(0, Math.min(r.height, innerHeight * 0.6 - r.top));
+      tl.style.setProperty('--p', p + 'px');
+      [].forEach.call(tl.children, function (li) { li.classList.toggle('on', li.offsetTop + 40 <= p); });
+    });
+  }
+  window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+})();
