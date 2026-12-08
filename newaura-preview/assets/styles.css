@@ -1015,3 +1015,14 @@ main .pills a:hover{color:var(--ink)}
   .bf-x{animation:none;offset-distance:100%}
   .bf-o,.bf-s,.fl,.pl-msg p{animation:none}.preloader.leave .bf-x{animation:none}.preloader.leave .bf-o{animation:none;opacity:0;transition:opacity .5s}
 }
+
+/* loader: percentage and progress bar under the message */
+.pl-pct{margin:.3rem 0 0;font-family:var(--serif,Georgia,serif);font-size:clamp(2.2rem,7vw,3rem);line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.15rem;justify-content:center}
+.pl-pct small{font-size:.45em;color:var(--teal-ink);font-family:var(--sans)}
+.pl-bar{display:block;width:min(56vw,240px);height:4px;border-radius:4px;background:rgba(23,59,81,.14);overflow:hidden}
+.pl-bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:4px}
+[data-theme=dark] .pl-pct{color:#fff}[data-theme=dark] .pl-pct small{color:var(--teal-light)}
+[data-theme=dark] .pl-bar{background:rgba(255,255,255,.18)}
+.preloader.leave .pl-pct,.preloader.leave .pl-bar{opacity:0;transition:opacity .5s}
+/* very narrow phones: keep the header and hero buttons inside the screen */
+@media (max-width:360px){.brand img{height:38px}.header .wrap{gap:.6rem}.btn{max-width:100%;white-space:normal;text-align:center}}

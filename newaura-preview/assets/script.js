@@ -393,22 +393,36 @@
     bf.style.setProperty('--q', "path('" + out + "')");
   });
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
-  function show() { if (shownAt || gone) return; shownAt = performance.now(); pl.classList.add('show'); }
+  var show = function () { if (shownAt || gone) return; shownAt = performance.now(); pl.classList.add('show'); };
   function cleanup() {
     gone = true; timers.forEach(clearTimeout);
     try { if (!forced) sessionStorage.setItem('na-pre', '1'); } catch (e) {}
     root.classList.remove('pre'); pl.remove();
   }
+  var num = document.getElementById('pl-num'), fill = document.getElementById('pl-fill');
+  var ready = false, pct = 0, raf = 0;
+  function paint(v) { num.textContent = Math.round(v); fill.style.width = v + '%'; }
+  function exit() {
+    pl.classList.add('leave'); pl.setAttribute('aria-busy', 'false');
+    later(function () { pl.classList.add('done'); later(cleanup, 800); }, 750);
+  }
+  // The number climbs toward 90% while the page loads and runs to 100% once it is ready (never before 1.6s on screen).
+  function tick(now) {
+    if (gone) return;
+    var mine = now - shownAt, target = ready && mine > 1500 ? 100 : Math.min(90, mine / 1700 * 90);
+    pct += (target - pct) * (target === 100 ? 0.2 : 0.1);
+    if (target === 100 && pct > 99.4) { paint(100); later(exit, 350); return; }
+    paint(pct); raf = requestAnimationFrame(tick);
+  }
   function leave() {
     if (gone) return;
-    if (!shownAt) { cleanup(); return; }
-    var wait = Math.max(0, 1600 - (performance.now() - shownAt));
-    later(function () {
-      pl.classList.add('leave'); pl.setAttribute('aria-busy', 'false');
-      later(function () { pl.classList.add('done'); later(cleanup, 800); }, 750);
-    }, wait);
+    if (!shownAt) { if (home || forced) show(); else { cleanup(); return; } }
+    ready = true;
   }
-  later(show, forced ? 0 : 350);
+  var home = root.hasAttribute('data-home');
+  var origShow = show;
+  show = function () { if (shownAt || gone) return; origShow(); raf = requestAnimationFrame(tick); };
+  later(show, (forced || home) ? 0 : 350);
   var loaded = new Promise(function (res) {
     if (document.readyState === 'complete') res(); else window.addEventListener('load', res, { once: true });
   });
