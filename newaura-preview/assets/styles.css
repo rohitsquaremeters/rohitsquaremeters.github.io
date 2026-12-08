@@ -760,3 +760,33 @@ footer .fbrand p{max-width:26rem;margin:0}
 .logo-d{display:none}
 [data-theme=dark] .logo-l{display:none}
 [data-theme=dark] .logo-d{display:block}
+
+/* ===== CTA card with cut-out person ===== */
+footer{margin-top:clamp(5.5rem,10vw,7.5rem)}
+.fcta{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(1rem,4vw,3.5rem);align-items:center;background:#e4f3f0;border:0;padding:clamp(1.6rem,3vw,2.6rem) clamp(1.4rem,4vw,3.5rem) clamp(1.6rem,3vw,2.6rem) 0;min-height:15rem}
+.fcta-img{align-self:end;justify-self:center;width:auto;height:calc(100% + 4.2rem);max-height:27rem;margin-top:-4.2rem;object-fit:contain;object-position:bottom;display:block;max-width:none}
+.fcta-eye{font-size:.78rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-ink);margin:0 0 .7rem}
+.fcta-p{color:var(--muted);margin:0 0 1.4rem}
+.fcta h2{margin:0 0 .6rem}
+.fcta-items{display:flex;gap:1.2rem 2.4rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.fcta-item{display:flex;align-items:center;gap:.9rem;text-decoration:none;color:var(--navy)}
+footer .fcta a.fcta-item{color:var(--navy)}
+.fcta-item:hover{transform:translateY(-3px)}
+.fcta-item .cs-t b{font-size:1.15rem;color:var(--navy)}
+.fcta-item .cs-t small{color:var(--muted)}
+.fcta .btn-white{border:1px solid var(--line);text-decoration:none}
+.fcta .btn-white:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (max-width:760px){.fcta{grid-template-columns:1fr;padding:1.6rem 1.3rem}.fcta-img{display:none}}
+[data-theme=dark] .fcta{background:#143240}
+[data-theme=dark] .fcta-eye{color:var(--teal-light)}
+[data-theme=dark] footer .fcta a.fcta-item,[data-theme=dark] .fcta-item .cs-t b{color:#fff}
+[data-theme=dark] .fcta-item .cs-t small,[data-theme=dark] .fcta-p{color:#cfe3ea}
+[data-theme=dark] .fcta .btn-white{color:#173b51}
+.fcta{padding:0 clamp(1.4rem,4vw,3.5rem) 0 0;align-items:stretch;overflow:visible}
+.fcta-body{padding:clamp(1.6rem,3vw,2.6rem) 0;align-self:center}
+.fcta-img{align-self:end;height:calc(100% + 4.2rem);margin-top:-4.2rem;margin-bottom:0}
+.fcta-p{margin-bottom:1.6rem}
+.fcta-items{margin-bottom:1.7rem}
+@media (max-width:760px){.fcta{padding:0 1.3rem}}
+.fcta .fcta-eye{margin:0 0 .7rem}
+.fcta .fcta-p{margin:0 0 1.6rem}
