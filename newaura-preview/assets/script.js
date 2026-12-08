@@ -324,7 +324,7 @@
 // Heading animate: split headings into words and letters, replay a letter rise when they scroll into view
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-  var heads = [].slice.call(document.querySelectorAll('main h1, main h2, .fcta h2'));
+  var heads = [].slice.call(document.querySelectorAll('main h1, .sec-head h2, .sil-head h2, .why-copy h2, .fcta h2'));
   if (!heads.length) return;
   heads.forEach(function (h) {
     if (h.closest('.mm-in')) return;
