@@ -827,3 +827,18 @@ main .pills a:hover{color:var(--ink)}
 @media (max-width:980px){.blog-grid{grid-template-columns:1fr}.blog-side{position:static;order:-1;grid-template-columns:1fr}.blog-side .side-talk{display:none}}
 .side-map{aspect-ratio:4/3;min-height:0;margin-top:1rem}
 .field{margin-bottom:1.1rem}
+
+/* ===== header refinement: aligned with the hero, roomier nav, centred menu ===== */
+.header .wrap,.header.scrolled .wrap{max-width:1760px;padding:.3rem clamp(1.1rem,2.6vw,2.6rem);min-height:92px;gap:1.4rem}
+.brand img{height:56px}
+.nav{margin:0 auto}
+.nav>ul{gap:.15rem}
+.nav a,.nav button.dd{font-size:.97rem;padding:.7rem .75rem;border-radius:999px}
+.nav a:hover,.nav button.dd:hover{background:var(--teal-wash);color:var(--navy)}
+.nav a[aria-current],.nav button.dd[aria-current]{background:var(--navy);color:#fff}
+.nav button.dd[aria-expanded=true]:not([aria-current]){background:var(--teal-wash)}
+.head-cta{flex:0 0 auto;gap:.7rem}
+.head-cta .btn{min-height:48px;padding:.6rem 1.25rem;font-size:.95rem;border-radius:999px}
+.dd-panel.mega{left:0;right:0;margin-inline:auto;max-width:1240px}
+@media (max-width:1499px){.nav a,.nav button.dd{padding:.7rem .6rem;font-size:.93rem}}
+@media (max-width:1240px){.nav a,.nav button.dd{padding:.7rem .5rem;font-size:.9rem}.brand img{height:50px}}
