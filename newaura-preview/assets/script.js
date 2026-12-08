@@ -162,3 +162,73 @@
 
   window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
+
+// Mega menu opens on hover for mouse users (click and keyboard keep working)
+(function () {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var timer;
+  document.querySelectorAll('.has-dd').forEach(function (d) {
+    var b = d.querySelector('.dd');
+    function open() {
+      if (window.innerWidth <= 1320) return;
+      clearTimeout(timer);
+      document.querySelectorAll('.has-dd.open').forEach(function (o) {
+        if (o !== d) { o.classList.remove('open'); o.querySelector('.dd').setAttribute('aria-expanded', 'false'); }
+      });
+      d.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      clearTimeout(timer);
+      timer = setTimeout(function () { d.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }, 180);
+    }
+    d.addEventListener('mouseenter', function () { timer = setTimeout(open, 60); });
+    d.addEventListener('mouseleave', close);
+    // a click on an already hover-opened panel button must not toggle it shut
+    b.addEventListener('click', function (e) {
+      if (window.innerWidth > 1320 && d.dataset.hov === '1') { e.stopImmediatePropagation(); }
+    }, true);
+    d.addEventListener('mouseenter', function () { d.dataset.hov = '1'; });
+    d.addEventListener('mouseleave', function () { d.dataset.hov = '0'; });
+  });
+})();
+
+// Blog post: reading progress, active contents link, share buttons
+(function () {
+  var bar = document.querySelector('.progress span');
+  var main = document.querySelector('.post-main');
+  if (!bar || !main) return;
+  function prog() {
+    var r = main.getBoundingClientRect(), total = r.height - window.innerHeight * 0.6;
+    bar.style.width = Math.max(0, Math.min(1, -r.top / total)) * 100 + '%';
+  }
+  window.addEventListener('scroll', prog, { passive: true }); prog();
+
+  var links = [].slice.call(document.querySelectorAll('.toc a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var map = {}; links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); map[e.target.id].classList.add('on'); }
+      });
+    }, { rootMargin: '-110px 0px -70% 0px' });
+    Object.keys(map).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
+  }
+  var det = document.querySelector('.toc');
+  if (det && window.innerWidth <= 1100) det.removeAttribute('open');
+
+  var url = encodeURIComponent(location.href), t = encodeURIComponent(document.title);
+  var targets = {
+    linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + url,
+    whatsapp: 'https://wa.me/?text=' + t + '%20' + url,
+    x: 'https://twitter.com/intent/tweet?text=' + t + '&url=' + url
+  };
+  document.querySelectorAll('[data-share]').forEach(function (el) {
+    var k = el.getAttribute('data-share');
+    if (targets[k]) { el.href = targets[k]; el.target = '_blank'; }
+    else el.addEventListener('click', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () {
+        el.textContent = 'Link copied'; setTimeout(function () { el.textContent = 'Copy link'; }, 1800);
+      }, function () { el.textContent = 'Press Ctrl+C'; });
+    });
+  });
+})();
