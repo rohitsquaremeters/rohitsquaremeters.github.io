@@ -729,3 +729,19 @@ footer .fbrand p{max-width:26rem;margin:0}
 .faq-img img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 @media (max-width:860px){.faq-grid{grid-template-columns:1fr}}
 [data-theme=dark] .cstrip{background:#12303f}
+
+/* about: photo duo and facts strip */
+.duo-sec{padding:clamp(2rem,5vw,4rem) 0 0}
+.duo{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(.8rem,1.6vw,1.4rem)}
+.duo .photo{border-radius:clamp(16px,2vw,24px);height:clamp(15rem,32vw,26rem)}
+.duo .photo img{height:100%;object-fit:cover}
+.facts{list-style:none;margin:clamp(1.5rem,3vw,2.4rem) 0 0;padding:clamp(1.4rem,3vw,2.2rem) clamp(1.4rem,3vw,2.4rem);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem;background:var(--white);border:1px solid var(--line);border-radius:clamp(16px,2vw,24px)}
+.facts b{display:block;font-family:var(--serif);font-size:clamp(2.2rem,4vw,3rem);line-height:1;color:var(--orange-ink);letter-spacing:-.02em;margin-bottom:.6rem}
+.facts span{color:var(--ink);max-width:16rem;display:block}
+.two .photo{margin-top:1.5rem}
+@media (max-width:860px){.duo{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.facts{grid-template-columns:1fr}}
+.story{align-items:center}
+.story .photo{margin-top:0}
+.story .photo img{height:100%;max-height:30rem;object-fit:cover}
+.story h3.h3{margin:1.4rem 0 .4rem}
