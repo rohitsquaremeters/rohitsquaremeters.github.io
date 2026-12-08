@@ -942,3 +942,20 @@ main .pills a:hover{color:var(--ink)}
 .timeline li::after{right:calc(-1 * var(--gap) - 7px)}
 .timeline li:nth-child(even)::after{right:auto;left:calc(-1 * var(--gap) - 9px)}
 @media (max-width:760px){.timeline li::after,.timeline li:nth-child(even)::after{left:calc(-2.4rem - 1px + 5px);right:auto;margin-left:0}}
+
+/* ===== services and sub pages: photos beside text, photo cards, image-topped paths ===== */
+.two.split{align-items:center}
+.two.split .sub{margin-top:2.2rem}
+.two.split .photo,.two.split .photo.reveal{margin:0;border-radius:clamp(18px,2.2vw,28px);box-shadow:0 30px 50px -34px rgba(15,42,58,.55)}
+.split-img img{height:100%;max-height:34rem;object-fit:cover}
+.split-img.tall img{aspect-ratio:6/7;max-height:36rem}
+.two.split.rev .photo{order:-1}
+.path-img{margin:0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;flex:none}
+.path-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.path:hover .path-img img{transform:scale(1.05)}
+.path{min-height:0}
+@media (max-width:860px){.two.split.rev .photo{order:0}.split-img img{max-height:24rem}}
+.two.split h2{margin:0 0 .9rem}
+.two.split h2.sub{margin-top:2.4rem}
+.two.split .btn{margin:.4rem 0 0}
+.grid3.stagger .card .card-img{margin-bottom:1rem}
