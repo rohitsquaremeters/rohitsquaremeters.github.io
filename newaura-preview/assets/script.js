@@ -382,7 +382,7 @@
   // The picture: tiny butterflies fly in from every side and settle into the shape of the logo butterfly (points are
   // sampled from the logo's own paths). Each one lights up as the percentage passes it, bottom to top.
   var W = innerWidth, H = innerHeight, rnd = function (a, b) { return a + Math.random() * (b - a); }, P = function (n) { return Math.round(n); };
-  var S = Math.round(Math.min(W * .8, H * .5, 440)), swarm = pl.querySelector('.pl-swarm');
+  var S = Math.round(Math.min(W * .84, H * .54, 480)), swarm = pl.querySelector('.pl-swarm');
   pl.style.setProperty('--S', S + 'px');
   var VB = { x: -10, y: -73.6, w: 470 }, scale = S / VB.w;
   var regions = [];
@@ -392,7 +392,7 @@
   var head = document.querySelector('#pl-bd circle');
   if (head) { var hp = new Path2D(); hp.arc(+head.getAttribute('cx'), +head.getAttribute('cy'), +head.getAttribute('r'), 0, 7); regions.push({ path: hp, color: '#173b51' }); }
   var ctx = document.createElement('canvas').getContext('2d');
-  var bw = Math.max(18, S * (W < 640 ? .1 : .07)), N = W < 640 ? 85 : 170, minD = bw * .62 / scale, pts = [];
+  var bw = Math.max(18, S * (W < 640 ? .16 : .115)), N = W < 640 ? 52 : 110, minD = bw * .5 / scale, pts = [];
   for (var tries = 0; pts.length < N && tries < 9000; tries++) {
     var x = rnd(0, 455), y = rnd(-70, 400), hit = null;
     for (var r = 0; r < regions.length && !hit; r++) if (ctx.isPointInPath(regions[r].path, x, y)) hit = regions[r];
