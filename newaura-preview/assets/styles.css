@@ -981,43 +981,42 @@ main .pills a:hover{color:var(--ink)}
 
 
 
-/* ===== loading screen: a flock of the logo butterfly flies in, settles, then drifts away when the page is ready ===== */
-.preloader{display:none;position:fixed;inset:0;z-index:9999;overflow:hidden;background:var(--paper);opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s}
+/* ===== loading screen: dozens of tiny logo butterflies fly in and settle into the logo butterfly; it fills with colour as the page loads ===== */
+.preloader{display:none;position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(circle at 50% 42%,#fff 0%,var(--paper) 55%,#efe5d6 100%);opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s}
+[data-theme=dark] .preloader{background:radial-gradient(circle at 50% 42%,#173b51 0%,var(--paper) 62%,#08141d 100%)}
 .pre .preloader{display:block}
 .preloader.show{opacity:1;visibility:visible}
-.preloader.done{opacity:0;visibility:hidden;pointer-events:none}
+.preloader.done{opacity:0;visibility:hidden}
 .pl-defs{position:absolute;pointer-events:none}
-.pl-defs .w-t,.bf .w-t{fill:#35aa9a}.pl-defs .w-o,.bf .w-o{fill:#f3a55b}.bf .b-n{fill:#173b51}
-[data-theme=dark] .bf{--bn:#fff}
-.bf{--w:clamp(34px,calc(var(--s) * 1vw),150px);position:absolute;left:0;top:0;width:var(--w)}
-.bf-x{offset-path:var(--p);offset-rotate:0deg;offset-anchor:50% 50%;offset-distance:0%;animation:pl-fly var(--t) cubic-bezier(.35,.1,.25,1) var(--d) both}
-.bf-o{animation:pl-in .7s ease var(--d) both}
-.bf-s{display:block;width:100%;height:auto;overflow:visible;animation:pl-sway 3.6s ease-in-out infinite;transform:rotate(var(--r))}
+.pl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1.2rem,4vh,2.2rem)}
+.pl-swarm{position:relative;width:var(--S,300px);height:var(--S,300px);flex:none}
+.bf{position:absolute;left:0;top:0;width:var(--w);opacity:.2;transition:opacity .6s ease}
+.bf.lit{opacity:1}
+.bf-x{offset-path:var(--p);offset-rotate:0deg;offset-anchor:50% 50%;offset-distance:0%;animation:pl-fly var(--t) cubic-bezier(.2,.7,.2,1) var(--d) both}
+.bf-o{display:block;animation:pl-turn var(--t) cubic-bezier(.2,.7,.2,1) var(--d) both}
+.bf-s{display:block;width:100%;height:auto;overflow:visible}
+.bf.lit .bf-s{animation:pl-pop .6s ease both}
 .fl{transform-box:view-box;transform-origin:0 0;animation:pl-flap var(--fp) ease-in-out var(--fd) infinite}
 .fl-r{animation-direction:alternate-reverse}
 @keyframes pl-fly{from{offset-distance:0%}to{offset-distance:100%}}
-@keyframes pl-go{from{offset-distance:0%}to{offset-distance:100%}}
-@keyframes pl-in{from{opacity:0}to{opacity:1}}
-@keyframes pl-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.28)}}
-@keyframes pl-sway{0%,100%{transform:rotate(calc(var(--r) - 7deg)) translateY(0)}50%{transform:rotate(calc(var(--r) + 7deg)) translateY(-1.6vmin)}}
-.pl-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,420px);text-align:center;display:grid;justify-items:center;gap:1.1rem}
-.pl-logo{width:min(64vw,260px);height:auto}
-.pl-logo-d{display:none}[data-theme=dark] .pl-logo-l{display:none}[data-theme=dark] .pl-logo-d{display:block}
-.pl-msg p{margin:0;font-family:var(--serif,Georgia,serif);font-size:clamp(1.1rem,3.4vw,1.45rem);color:var(--navy);animation:pl-in 1s ease .5s both}
+@keyframes pl-turn{from{transform:rotate(var(--r0))}to{transform:rotate(0)}}
+@keyframes pl-pop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes pl-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.3)}}
+[data-theme=dark] .bf{--bn:#fff}
+.pl-msg{text-align:center;display:grid;justify-items:center;gap:.9rem;width:min(86vw,420px)}
+.pl-msg p{margin:0;font-family:var(--serif,Georgia,serif);font-size:clamp(1.1rem,3.4vw,1.45rem);color:var(--navy)}
 [data-theme=dark] .pl-msg p{color:#fff}
 .preloader:not(.show) *{animation-play-state:paused!important}
-.preloader.leave .bf-x{offset-path:var(--q);animation:pl-go 1.5s cubic-bezier(.5,0,.85,.6) var(--ld) both}
-.preloader.leave .bf-o{animation:pl-fade 1.5s ease-in var(--ld) both}
+/* release: the whole picture lifts away toward the top-right */
+.preloader.leave .bf-o{animation:pl-release 1.3s cubic-bezier(.55,0,.8,.5) var(--ld) both}
 .preloader.leave .pl-msg{opacity:0;transition:opacity .6s ease}
-@keyframes pl-fade{0%,55%{opacity:1}100%{opacity:0}}
-@media (max-width:639px){.bf-sm{display:none}.pl-msg{top:46%}}
+@keyframes pl-release{to{transform:translate(30vw,-50vh) scale(1.6) rotate(14deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){
-  .bf-x{animation:none;offset-distance:100%}
-  .bf-o,.bf-s,.fl,.pl-msg p{animation:none}.preloader.leave .bf-x{animation:none}.preloader.leave .bf-o{animation:none;opacity:0;transition:opacity .5s}
+  .bf-x{animation:none;offset-distance:100%}.bf-o{animation:none}.fl,.bf.lit .bf-s{animation:none}
+  .preloader.leave .bf-o{animation:none;opacity:0;transition:opacity .5s}
 }
-
 /* loader: percentage and progress bar under the message */
-.pl-pct{margin:.3rem 0 0;font-family:var(--serif,Georgia,serif);font-size:clamp(2.2rem,7vw,3rem);line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.15rem;justify-content:center}
+.pl-pct{margin:.1rem 0 0;font-family:var(--serif,Georgia,serif);font-size:clamp(2.2rem,7vw,3rem);line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.15rem;justify-content:center}
 .pl-pct small{font-size:.45em;color:var(--teal-ink);font-family:var(--sans)}
 .pl-bar{display:block;width:min(56vw,240px);height:4px;border-radius:4px;background:rgba(23,59,81,.14);overflow:hidden}
 .pl-bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:4px}

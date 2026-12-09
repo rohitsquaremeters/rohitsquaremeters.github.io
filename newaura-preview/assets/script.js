@@ -379,19 +379,46 @@
   if (!root.classList.contains('pre')) { pl.remove(); return; }
   var forced = /[?&#]loader/.test(location.href);
   var t0 = performance.now(), shownAt = 0, gone = false, timers = [];
-  // Every butterfly flies along its own curved motion path (CSS offset-path), built from the real screen size:
-  // in from off-screen to its place in the composition, and out toward the top-right when the page is ready.
-  var W = innerWidth, H = innerHeight, A = Math.min(W, H) * 0.2, P = function (n) { return Math.round(n); };
-  [].forEach.call(pl.querySelectorAll('.bf'), function (bf, i) {
-    var f = bf.getAttribute('data-f').split(',').map(Number);
-    var sx = f[0] / 100 * W, sy = f[1] / 100 * H, ex = f[2] / 100 * W, ey = f[3] / 100 * H, side = f[4];
-    var dx = ex - sx, dy = ey - sy;
-    var inn = 'M' + P(sx) + ' ' + P(sy) + ' C' + P(sx + dx * .1 + side * A) + ' ' + P(sy + dy * .55) + ' ' + P(ex - dx * .35 - side * A * .7) + ' ' + P(ey - dy * .25 + side * A * .5) + ' ' + P(ex) + ' ' + P(ey);
-    var ox = W + 140, oy = -140;
-    var out = 'M' + P(ex) + ' ' + P(ey) + ' C' + P(ex + (ox - ex) * .25 - side * A) + ' ' + P(ey - A * .4) + ' ' + P(ex + (ox - ex) * .7 + side * A * .6) + ' ' + P(oy + (ey - oy) * .45) + ' ' + P(ox) + ' ' + P(oy);
-    bf.style.setProperty('--p', "path('" + inn + "')");
-    bf.style.setProperty('--q', "path('" + out + "')");
+  // The picture: tiny butterflies fly in from every side and settle into the shape of the logo butterfly (points are
+  // sampled from the logo's own paths). Each one lights up as the percentage passes it, bottom to top.
+  var W = innerWidth, H = innerHeight, rnd = function (a, b) { return a + Math.random() * (b - a); }, P = function (n) { return Math.round(n); };
+  var S = Math.round(Math.min(W * .8, H * .5, 440)), swarm = pl.querySelector('.pl-swarm');
+  pl.style.setProperty('--S', S + 'px');
+  var VB = { x: -10, y: -73.6, w: 470 }, scale = S / VB.w;
+  var regions = [];
+  [['#pl-wl path', '#35aa9a'], ['#pl-wr path', '#f3a55b'], ['#pl-bd path', '#173b51']].forEach(function (g) {
+    [].forEach.call(document.querySelectorAll(g[0]), function (p) { regions.push({ path: new Path2D(p.getAttribute('d')), color: g[1] }); });
   });
+  var head = document.querySelector('#pl-bd circle');
+  if (head) { var hp = new Path2D(); hp.arc(+head.getAttribute('cx'), +head.getAttribute('cy'), +head.getAttribute('r'), 0, 7); regions.push({ path: hp, color: '#173b51' }); }
+  var ctx = document.createElement('canvas').getContext('2d');
+  var bw = Math.max(18, S * (W < 640 ? .1 : .07)), N = W < 640 ? 85 : 170, minD = bw * .62 / scale, pts = [];
+  for (var tries = 0; pts.length < N && tries < 9000; tries++) {
+    var x = rnd(0, 455), y = rnd(-70, 400), hit = null;
+    for (var r = 0; r < regions.length && !hit; r++) if (ctx.isPointInPath(regions[r].path, x, y)) hit = regions[r];
+    if (!hit) continue;
+    var near = pts.some(function (q) { var dx = q.x - x, dy = q.y - y; return dx * dx + dy * dy < minD * minD; });
+    if (!near) pts.push({ x: x, y: y, c: hit.color });
+  }
+  var ymin = -70, yspan = 470, lights = [], frag = document.createDocumentFragment();
+  pts.forEach(function (q, k) {
+    var ex = (q.x - VB.x) * scale, ey = (q.y - VB.y) * scale;
+    var ang = rnd(0, 6.283), R = Math.max(W, H) * rnd(.65, 1), cx = S / 2, cy = S / 2;
+    var sx = cx + Math.cos(ang) * R, sy = cy + Math.sin(ang) * R;
+    var dx = ex - sx, dy = ey - sy, len = Math.sqrt(dx * dx + dy * dy), nx = -dy / len, ny = dx / len, o = rnd(-1, 1) * len * .28;
+    var path = 'M' + P(sx) + ' ' + P(sy) + ' C' + P(sx + dx * .3 + nx * o) + ' ' + P(sy + dy * .3 + ny * o) + ' ' + P(sx + dx * .72 - nx * o * .5) + ' ' + P(sy + dy * .72 - ny * o * .5) + ' ' + P(ex) + ' ' + P(ey);
+    var dur = rnd(1.5, 2.1), dly = rnd(0, 1.0), fp = rnd(.42, .75);
+    var bf = document.createElement('div'); bf.className = 'bf';
+    bf.style.cssText = '--w:' + P(bw) + 'px;--p:path("' + path + '");--t:' + dur.toFixed(2) + 's;--d:' + dly.toFixed(2) + 's;--fp:' + fp.toFixed(2) + 's;--r0:' + P(rnd(-150, 150)) + 'deg;--ld:' + (k * .008).toFixed(2) + 's;--wa:' + q.c + ';--wb:' + q.c;
+    bf.innerHTML = '<div class="bf-x"><div class="bf-o"><svg class="bf-s" viewBox="-10 -73.6 470 470" aria-hidden="true">'
+      + '<g transform="translate(226.8 0)"><g class="fl fl-l" style="--fd:-' + rnd(0, fp).toFixed(2) + 's"><use href="#pl-wl"/></g></g>'
+      + '<g transform="translate(226.8 0)"><g class="fl fl-r" style="--fd:-' + rnd(0, fp).toFixed(2) + 's"><use href="#pl-wr"/></g></g>'
+      + '<use href="#pl-bd"/></svg></div></div>';
+    frag.appendChild(bf); lights.push({ el: bf, at: (1 - (q.y - ymin) / yspan) * 94 });
+  });
+  swarm.appendChild(frag);
+  lights.sort(function (a, b) { return a.at - b.at; });
+  var lit = 0;
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   var show = function () { if (shownAt || gone) return; shownAt = performance.now(); pl.classList.add('show'); };
   function cleanup() {
@@ -409,9 +436,10 @@
   // The number climbs toward 90% while the page loads and runs to 100% once it is ready (never before 1.6s on screen).
   function tick(now) {
     if (gone) return;
-    var mine = now - shownAt, target = ready && mine > 1500 ? 100 : Math.min(90, mine / 1700 * 90);
+    var mine = now - shownAt, target = ready && mine > 2600 ? 100 : Math.min(90, mine / 2800 * 90);
     pct += (target - pct) * (target === 100 ? 0.2 : 0.1);
-    if (target === 100 && pct > 99.4) { paint(100); later(exit, 350); return; }
+    if (target === 100 && pct > 99.4) { paint(100); while (lit < lights.length) lights[lit++].el.classList.add('lit'); later(exit, 700); return; }
+    while (lit < lights.length && lights[lit].at <= pct) lights[lit++].el.classList.add('lit');
     paint(pct); raf = requestAnimationFrame(tick);
   }
   function leave() {
