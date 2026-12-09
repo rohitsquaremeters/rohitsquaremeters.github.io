@@ -370,76 +370,88 @@
 })();
 
 
-// Loading screen: first visit only. It appears only if the page is still loading after 350ms (no flash on fast loads),
-// stays at least 1.6s once visible, and always leaves after 6s even if something never finishes. Add ?loader to preview it.
+// Loading screen (home: every visit; other pages: first visit of the session, and only if the page is still loading after 350ms).
+// The logo butterfly draws itself, fills with colour as the percentage climbs, and at 100% we fly through its wing into the page.
+// Stays at least ~2.6s once visible and always leaves by 6s. Add ?loader to any page to preview it.
 (function () {
   var pl = document.getElementById('preloader');
   if (!pl) return;
   var root = document.documentElement;
   if (!root.classList.contains('pre')) { pl.remove(); return; }
-  var forced = /[?&#]loader/.test(location.href);
-  var t0 = performance.now(), shownAt = 0, gone = false, timers = [];
-  // The picture: tiny butterflies fly in from every side and settle into the shape of the logo butterfly (points are
-  // sampled from the logo's own paths). Each one lights up as the percentage passes it, bottom to top.
-  var W = innerWidth, H = innerHeight, rnd = function (a, b) { return a + Math.random() * (b - a); }, P = function (n) { return Math.round(n); };
-  var S = Math.round(Math.min(W * .84, H * .54, 480)), swarm = pl.querySelector('.pl-swarm');
-  pl.style.setProperty('--S', S + 'px');
-  var VB = { x: -10, y: -73.6, w: 470 }, scale = S / VB.w;
-  var regions = [];
-  [['#pl-wl path', '#35aa9a'], ['#pl-wr path', '#f3a55b'], ['#pl-bd path', '#173b51']].forEach(function (g) {
-    [].forEach.call(document.querySelectorAll(g[0]), function (p) { regions.push({ path: new Path2D(p.getAttribute('d')), color: g[1] }); });
+  var forced = /[?&#]loader/.test(location.href), home = root.hasAttribute('data-home');
+  var t0 = performance.now(), shownAt = 0, gone = false, timers = [], raf = 0, ready = false, pct = 0;
+  var NS = 'http://www.w3.org/2000/svg', rnd = function (a, b) { return a + Math.random() * (b - a); }, P = function (n) { return Math.round(n); };
+  var W = innerWidth, H = innerHeight;
+  var svg = document.getElementById('pl-svg'), hero = document.getElementById('pl-hero'), hole = document.getElementById('pl-hole');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  // --- the hero butterfly, built from the logo's own paths ---
+  var S = Math.min(W * .78, H * .5, 400), cx = W / 2, cy = H * (W < 640 ? .38 : .42), sc = S / 470;
+  var X0 = cx - S / 2 + 10 * sc, Y0 = cy - S / 2 + 73.6 * sc;
+  pl.style.setProperty('--my', P(cy + S / 2 + 26) + 'px');
+  var glow = document.getElementById('pl-glowc'); glow.setAttribute('cx', cx); glow.setAttribute('cy', cy); glow.setAttribute('r', S * 1.1);
+  function mk(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  var heroIn = mk('g', { transform: 'translate(' + X0 + ' ' + Y0 + ') scale(' + sc + ')' }, hero);
+  var holeIn = mk('g', { transform: 'translate(' + X0 + ' ' + Y0 + ') scale(' + sc + ')', fill: '#000' }, hole);
+  var wingSets = [['#pl-wl path', '#35aa9a', 'l'], ['#pl-wr path', '#f3a55b', 'r']], pd = 0, zoomWing = null;
+  wingSets.forEach(function (w) {
+    var outer = mk('g', { transform: 'translate(226.8 0)' }, heroIn), fl = mk('g', { 'class': 'pl-fl pl-fl-' + w[2] }, outer), inner = mk('g', { transform: 'translate(-226.8 0)' }, fl);
+    [].forEach.call(document.querySelectorAll(w[0]), function (p) {
+      var d = p.getAttribute('d'), tmp = mk('path', { d: d });
+      var len = Math.ceil(p.getTotalLength ? p.getTotalLength() : 3000);
+      var path = mk('path', { 'class': 'pl-p', d: d, fill: w[1], stroke: w[2] === 'l' ? '#bff0e8' : '#ffdcb5' }, inner);
+      path.style.setProperty('--len', len); path.style.setProperty('--pd', (pd += .22).toFixed(2) + 's');
+      mk('path', { d: d }, holeIn);
+      if (!zoomWing || (w[2] === 'l' && p.getBBox().width > zoomWing.w)) { var bb = p.getBBox(); zoomWing = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, w: bb.width, h: bb.height }; }
+    });
   });
-  var head = document.querySelector('#pl-bd circle');
-  if (head) { var hp = new Path2D(); hp.arc(+head.getAttribute('cx'), +head.getAttribute('cy'), +head.getAttribute('r'), 0, 7); regions.push({ path: hp, color: '#173b51' }); }
-  var ctx = document.createElement('canvas').getContext('2d');
-  var bw = Math.max(18, S * (W < 640 ? .16 : .115)), N = W < 640 ? 52 : 110, minD = bw * .5 / scale, pts = [];
-  for (var tries = 0; pts.length < N && tries < 9000; tries++) {
-    var x = rnd(0, 455), y = rnd(-70, 400), hit = null;
-    for (var r = 0; r < regions.length && !hit; r++) if (ctx.isPointInPath(regions[r].path, x, y)) hit = regions[r];
-    if (!hit) continue;
-    var near = pts.some(function (q) { var dx = q.x - x, dy = q.y - y; return dx * dx + dy * dy < minD * minD; });
-    if (!near) pts.push({ x: x, y: y, c: hit.color });
-  }
-  var ymin = -70, yspan = 470, lights = [], frag = document.createDocumentFragment();
-  pts.forEach(function (q, k) {
-    var ex = (q.x - VB.x) * scale, ey = (q.y - VB.y) * scale;
-    var ang = rnd(0, 6.283), R = Math.max(W, H) * rnd(.65, 1), cx = S / 2, cy = S / 2;
-    var sx = cx + Math.cos(ang) * R, sy = cy + Math.sin(ang) * R;
-    var dx = ex - sx, dy = ey - sy, len = Math.sqrt(dx * dx + dy * dy), nx = -dy / len, ny = dx / len, o = rnd(-1, 1) * len * .28;
-    var path = 'M' + P(sx) + ' ' + P(sy) + ' C' + P(sx + dx * .3 + nx * o) + ' ' + P(sy + dy * .3 + ny * o) + ' ' + P(sx + dx * .72 - nx * o * .5) + ' ' + P(sy + dy * .72 - ny * o * .5) + ' ' + P(ex) + ' ' + P(ey);
-    var dur = rnd(1.5, 2.1), dly = rnd(0, 1.0), fp = rnd(.42, .75);
+  [].forEach.call(document.querySelectorAll('#pl-bd path'), function (p) { mk('path', { 'class': 'pl-b', d: p.getAttribute('d'), fill: '#fff' }, heroIn); mk('path', { d: p.getAttribute('d') }, holeIn); });
+  var hd = document.querySelector('#pl-bd circle');
+  if (hd) { var at = { cx: hd.getAttribute('cx'), cy: hd.getAttribute('cy'), r: hd.getAttribute('r') }; mk('circle', { 'class': 'pl-b', cx: at.cx, cy: at.cy, r: at.r, fill: '#fff' }, heroIn); mk('circle', at, holeIn); }
+  var wingPaths = [].slice.call(hero.querySelectorAll('.pl-p'));
+  // fly-through target: the middle of the biggest left wing, so the whole screen ends up inside it
+  var ox = X0 + zoomWing.x * sc, oy = Y0 + zoomWing.y * sc, inner = Math.min(zoomWing.w, zoomWing.h) / 2 * .72 * sc;
+  var K = Math.ceil(Math.sqrt(W * W + H * H) / inner * 1.1);
+  [hero, hole].forEach(function (g) { g.style.transformOrigin = P(ox) + 'px ' + P(oy) + 'px'; g.style.setProperty('--K', K); });
+
+  // --- a few small butterflies drifting across the dark background ---
+  var amb = document.getElementById('pl-amb'), M = Math.min(W, H), NB = W < 640 ? 9 : 16, tints = [['#35aa9a', '#f3a55b'], ['#f3a55b', '#35aa9a'], ['#35aa9a', '#35aa9a'], ['#f3a55b', '#f3a55b']];
+  for (var n = 0; n < NB; n++) {
+    var dep = Math.pow(Math.random(), 1.4), size = (W < 640 ? 22 : 30) + dep * (W < 640 ? 40 : 56);
+    var sx = rnd(-.2, .3) * W, sy = rnd(.7, 1.25) * H, ex = rnd(.75, 1.2) * W, ey = rnd(-.25, .3) * H;
+    var dx = ex - sx, dy = ey - sy, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    var o1 = rnd(-1, 1) * M * .3, o2 = rnd(-1, 1) * M * .4, o3 = rnd(-1, 1) * M * .3, mx = (sx + ex) / 2 + nx * o2, my2 = (sy + ey) / 2 + ny * o2;
+    var pth = 'M' + P(sx) + ' ' + P(sy) + ' C' + P(sx + ux * len * .22 + nx * o1) + ' ' + P(sy + uy * len * .22 + ny * o1) + ' ' + P(mx - ux * len * .16) + ' ' + P(my2 - uy * len * .16) + ' ' + P(mx) + ' ' + P(my2) + ' S' + P(ex - ux * len * .2 + nx * o3) + ' ' + P(ey - uy * len * .2 + ny * o3) + ' ' + P(ex) + ' ' + P(ey);
+    var tint = tints[n % 4], dur = 15 - dep * 6 + rnd(-1.5, 1.5), fp = .6 - dep * .2 + rnd(-.05, .05);
     var bf = document.createElement('div'); bf.className = 'bf';
-    bf.style.cssText = '--w:' + P(bw) + 'px;--p:path("' + path + '");--t:' + dur.toFixed(2) + 's;--d:' + dly.toFixed(2) + 's;--fp:' + fp.toFixed(2) + 's;--r0:' + P(rnd(-150, 150)) + 'deg;--ld:' + (k * .008).toFixed(2) + 's;--wa:' + q.c + ';--wb:' + q.c;
+    bf.style.cssText = '--w:' + P(size) + 'px;--o:' + (.45 + dep * .5).toFixed(2) + ';--p:path("' + pth + '");--t:' + dur.toFixed(1) + 's;--d:-' + rnd(0, dur).toFixed(1) + 's;--fp:' + fp.toFixed(2) + 's;--wa:' + tint[0] + ';--wb:' + tint[1];
     bf.innerHTML = '<div class="bf-x"><div class="bf-o"><svg class="bf-s" viewBox="-10 -73.6 470 470" aria-hidden="true">'
       + '<g transform="translate(226.8 0)"><g class="fl fl-l" style="--fd:-' + rnd(0, fp).toFixed(2) + 's"><use href="#pl-wl"/></g></g>'
       + '<g transform="translate(226.8 0)"><g class="fl fl-r" style="--fd:-' + rnd(0, fp).toFixed(2) + 's"><use href="#pl-wr"/></g></g>'
       + '<use href="#pl-bd"/></svg></div></div>';
-    frag.appendChild(bf); lights.push({ el: bf, at: (1 - (q.y - ymin) / yspan) * 94 });
-  });
-  swarm.appendChild(frag);
-  lights.sort(function (a, b) { return a.at - b.at; });
-  var lit = 0;
+    amb.appendChild(bf);
+  }
+
+  // --- lifecycle ---
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
-  var show = function () { if (shownAt || gone) return; shownAt = performance.now(); pl.classList.add('show'); };
+  var num = document.getElementById('pl-num'), fill = document.getElementById('pl-fill');
+  function paint(v) { num.textContent = Math.round(v); fill.style.width = v + '%'; var f = Math.max(0, Math.min(1, (v - 16) / 80)).toFixed(3); svg.style.setProperty('--pf', f); wingPaths.forEach(function (p) { p.style.setProperty('--pf', f); }); }
+  var show = function () { if (shownAt || gone) return; shownAt = performance.now(); pl.classList.add('show'); raf = requestAnimationFrame(tick); };
   function cleanup() {
-    gone = true; timers.forEach(clearTimeout);
+    gone = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf);
     try { if (!forced) sessionStorage.setItem('na-pre', '1'); } catch (e) {}
     root.classList.remove('pre'); pl.remove();
   }
-  var num = document.getElementById('pl-num'), fill = document.getElementById('pl-fill');
-  var ready = false, pct = 0, raf = 0;
-  function paint(v) { num.textContent = Math.round(v); fill.style.width = v + '%'; }
   function exit() {
     pl.classList.add('leave'); pl.setAttribute('aria-busy', 'false');
-    later(function () { pl.classList.add('done'); later(cleanup, 800); }, 750);
+    later(function () { pl.classList.add('done'); later(cleanup, 700); }, 1450);
   }
-  // The number climbs toward 90% while the page loads and runs to 100% once it is ready (never before 1.6s on screen).
+  // The number climbs toward 90% while the page loads, runs to 100% once it is ready (never before ~2.6s on screen).
   function tick(now) {
     if (gone) return;
     var mine = now - shownAt, target = ready && mine > 2600 ? 100 : Math.min(90, mine / 2800 * 90);
     pct += (target - pct) * (target === 100 ? 0.2 : 0.1);
-    if (target === 100 && pct > 99.4) { paint(100); while (lit < lights.length) lights[lit++].el.classList.add('lit'); later(exit, 700); return; }
-    while (lit < lights.length && lights[lit].at <= pct) lights[lit++].el.classList.add('lit');
+    if (target === 100 && pct > 99.4) { paint(100); svg.style.setProperty('--pf', 1); wingPaths.forEach(function (p) { p.style.setProperty('--pf', 1); }); later(exit, 450); return; }
     paint(pct); raf = requestAnimationFrame(tick);
   }
   function leave() {
@@ -447,13 +459,8 @@
     if (!shownAt) { if (home || forced) show(); else { cleanup(); return; } }
     ready = true;
   }
-  var home = root.hasAttribute('data-home');
-  var origShow = show;
-  show = function () { if (shownAt || gone) return; origShow(); raf = requestAnimationFrame(tick); };
   later(show, (forced || home) ? 0 : 350);
-  var loaded = new Promise(function (res) {
-    if (document.readyState === 'complete') res(); else window.addEventListener('load', res, { once: true });
-  });
+  var loaded = new Promise(function (res) { if (document.readyState === 'complete') res(); else window.addEventListener('load', res, { once: true }); });
   var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
   Promise.all([loaded, fonts]).then(function () { if (forced) later(leave, 3600); else leave(); });
   later(leave, forced ? 8000 : 6000);
