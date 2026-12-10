@@ -1027,3 +1027,11 @@ main .pills a:hover{color:var(--ink)}
 }
 /* very narrow phones: keep the header and hero buttons inside the screen */
 @media (max-width:360px){.brand img{height:38px}.header .wrap{gap:.6rem}.btn{max-width:100%;white-space:normal;text-align:center}}
+
+/* suburb sidebar: same eyebrow, heading and text sizes as the rest of the site */
+.side-h{font-size:.78rem;letter-spacing:.16em;margin:0 0 .9rem}
+.side-talk{border-radius:var(--r);padding:1.5rem}
+.side-talk h2{font-size:1.35rem;line-height:1.25;margin:0 0 .6rem}
+.side-talk p:not(.side-h){font-size:1rem;line-height:1.6;margin:0 0 1rem}
+.side-card{border-radius:var(--r);padding:1.5rem}
+.side-link{font-size:1rem}
