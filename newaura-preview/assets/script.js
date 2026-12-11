@@ -465,3 +465,16 @@
   Promise.all([loaded, fonts]).then(function () { if (forced) later(leave, 3600); else leave(); });
   later(leave, forced ? 8000 : 6000);
 })();
+
+// Dropdowns: close after choosing a link, and when clicking anywhere outside the menu
+(function () {
+  function closeAll() {
+    document.querySelectorAll('.has-dd.open').forEach(function (d) { d.classList.remove('open'); var b = d.querySelector('.dd'); if (b) b.setAttribute('aria-expanded', 'false'); });
+    var h = document.querySelector('.header'), mb = document.querySelector('.menu-btn');
+    if (h && h.classList.contains('open')) { h.classList.remove('open'); if (mb) { mb.setAttribute('aria-expanded', 'false'); mb.textContent = 'Menu'; } }
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.dd-panel a')) { closeAll(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return; }
+    if (!e.target.closest('.has-dd')) document.querySelectorAll('.has-dd.open').forEach(function (d) { d.classList.remove('open'); var b = d.querySelector('.dd'); if (b) b.setAttribute('aria-expanded', 'false'); });
+  });
+})();
