@@ -47,7 +47,7 @@
   }
 })();
 
-// Demo forms: validation and success state only. Nothing is sent or stored.
+// Enquiry forms: validation, then POST as JSON to the form service in data-endpoint (set at build time with NA_FORM_ENDPOINT).
 (function () {
   document.querySelectorAll('[data-demo-form]').forEach(function (form) {
     function setErr(id, msg) {
@@ -114,11 +114,21 @@
         for (var i = 0; i < steps.length && !first; i++) { var b = validate(steps[i]); if (b) { first = b; go(i, false); } }
       } else first = validate(form);
       if (first) { first.focus(); return; }
-      var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
-      setTimeout(function () {
-        form.setAttribute('data-sent', '1');
-        var ok = form.querySelector('.success'); ok.hidden = false; ok.focus();
-      }, 700);
+      var btn = form.querySelector('button[type=submit]'), label = btn.textContent, endpoint = form.getAttribute('data-endpoint') || '';
+      var ok = form.querySelector('.success'), bad = form.querySelector('.send-err');
+      if (!bad) { bad = document.createElement('p'); bad.className = 'err send-err'; bad.setAttribute('role', 'alert'); bad.tabIndex = -1; btn.parentNode.insertBefore(bad, btn.nextSibling); }
+      bad.hidden = true;
+      function sent() { form.setAttribute('data-sent', '1'); ok.hidden = false; ok.focus(); }
+      function fail(msg) { btn.disabled = false; btn.textContent = label; bad.textContent = msg; bad.hidden = false; bad.focus(); }
+      // No inbox connected yet (preview): say so honestly instead of pretending the enquiry was sent.
+      if (!endpoint) { fail('This preview is not connected to an inbox yet, so nothing was sent. Once the site is live, this form will deliver your enquiry to the New Aura team.'); return; }
+      btn.disabled = true; btn.textContent = 'Sending…';
+      var data = {}, fd = new FormData(form);
+      fd.forEach(function (v, k) { data[k] = data[k] ? data[k] + ', ' + v : v; });
+      data._subject = 'New Aura website enquiry: ' + (document.title.split('|')[0] || '').trim();
+      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { if (r.ok) sent(); else fail('Sorry, something went wrong and your enquiry was not sent. Please try again in a moment.'); })
+        .catch(function () { fail('Sorry, we could not reach the server, so your enquiry was not sent. Please check your connection and try again.'); });
     });
   });
 })();
